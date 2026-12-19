@@ -1,7 +1,7 @@
-import clipboard from '../icons/clipboard.svg?raw';
 import lights from '../icons/lights.svg?raw';
 import scroll from '../icons/scroll.svg?raw';
 import keyboard from '../icons/keyboard.svg?raw';
+import tray from '../icons/tray.svg?raw';
 import next from '../icons/next.svg?raw';
 
 export type Status = 'shipped' | 'building' | 'hobby' | 'soon';
@@ -17,14 +17,14 @@ export interface Project {
 // Newest or most important first. Add a project here and it shows up on the home page.
 export const projects: Project[] = [
   {
-    name: { en: 'autopilot', zh: 'autopilot' },
+    name: { en: 'Utility Tray', zh: 'Utility Tray' },
     blurb: {
-      en: 'A Claude Code plugin: hand Claude a body of work — a Jira epic, one big ticket, or an idea — and stay on the loop, not in it. Every step is a new, empty session that reads its memory from files.',
-      zh: 'Claude Code 插件：把一整块活交给 Claude，比如一个 Jira 史诗、一张大工单或者一个想法，你只管看着、拍板。每一步都是一个全新的空白会话，从文件里读记忆。',
+      en: 'A macOS menu bar app made of plugins. Allow a privacy permission once, and every shell command you add to the menu can use it. Anyone can add a plugin.',
+      zh: 'macOS 菜单栏小工具，由插件组成。隐私权限只批准一次，之后加进菜单的每条 shell 命令都能用。谁都可以来加插件。',
     },
     status: 'shipped',
-    icon: clipboard,
-    url: '/autopilot/',
+    icon: tray,
+    url: '/utility-tray/',
   },
   {
     name: { en: 'claude-lights', zh: 'claude-lights' },
