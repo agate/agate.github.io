@@ -1,7 +1,7 @@
 import lights from '../icons/lights.svg?raw';
 import scroll from '../icons/scroll.svg?raw';
 import keyboard from '../icons/keyboard.svg?raw';
-import tray from '../icons/tray.svg?raw';
+import cabinet from '../icons/cabinet.svg?raw';
 import next from '../icons/next.svg?raw';
 
 export type Status = 'shipped' | 'building' | 'hobby' | 'soon';
@@ -23,7 +23,7 @@ export const projects: Project[] = [
       zh: 'macOS 菜单栏小工具，由插件组成。隐私权限只批准一次，之后加进菜单的每条 shell 命令都能用。谁都可以来加插件。',
     },
     status: 'shipped',
-    icon: tray,
+    icon: cabinet,
     url: '/utility-tray/',
   },
   {

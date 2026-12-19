@@ -141,25 +141,59 @@ def keyboard():
     return g.svg(160, 130, "zmk-corne: two isometric split keyboard halves joined by a cable")
 
 
-def tray():
-    # Utility Tray's own picture: an organizer tray whose compartments hold plugins. Each block is one plugin;
-    # the green one is running, and the dashed outline is the empty slot waiting for the next plugin.
-    g = Iso(12, 80, 44)
-    W, D, wall, rim = 9.6, 3.4, 0.22, 0.6
-    g.box(0, 0, 0, W, D, 0.25)                                  # the floor
-    g.box(0, 0, 0.25, W, wall, rim)                             # back wall
-    g.box(0, 0, 0.25, wall, D, rim)                             # far-left wall
-    slot = (W - 2 * wall) / 4
-    blocks = [(1.0, TOP), (1.7, "#009e73"), (0.8, TOP)]
-    for i, (h, top) in enumerate(blocks):
-        x = wall + i * slot + 0.5
-        g.box(x, wall + 0.6, 0.25, slot - 1.0, D - 2 * wall - 1.2, h, top=top)
-    x = wall + 3 * slot + 0.5                                   # the empty slot
-    g.box(x, wall + 0.6, 0.25, slot - 1.0, D - 2 * wall - 1.2, 1.0, top="none", left="none", right="none",
-          extra='stroke-dasharray="3 3"')
-    g.box(W - wall, 0, 0.25, wall, D, rim)                      # near-right wall
-    g.box(0, D - wall, 0.25, W, wall, rim)                      # front wall
-    return g.svg(160, 130, "Utility Tray: an isometric organizer tray holding three plugin blocks, one green, and one empty dashed slot")
+def glyph(g, kind, cx, y, cz, r, sw=1.3):
+    # a symbol drawn flat on a face that looks toward the lower left (the xz plane at depth y)
+    def P(u, v): return (cx + u * r, y, cz + v * r)
+    def path(pts):
+        for a, b in zip(pts, pts[1:]): g.line(P(*a), P(*b), sw=sw)
+    if kind == "bluetooth":
+        path([(-0.55, 0.5), (0.55, -0.5), (0, -1), (0, 1), (0.55, 0.5), (-0.55, -0.5)])
+    elif kind == "pulse":
+        path([(-1.15, 0), (-0.55, 0), (-0.25, 0.85), (0.2, -0.85), (0.5, 0), (1.15, 0)])
+    elif kind == "sync":
+        for a0 in (20, 200):
+            pts = [(0.85 * math.cos(math.radians(a0 + t)), 0.85 * math.sin(math.radians(a0 + t))) for t in range(0, 141, 10)]
+            path(pts)
+            (ex, ey), ang = pts[-1], math.radians(a0 + 140)
+            tx, ty = -math.sin(ang), math.cos(ang)            # direction of travel at the arrow tip
+            for s in (1, -1):
+                bx = ex - 0.42 * tx + s * 0.3 * math.cos(ang)
+                by = ey - 0.42 * ty + s * 0.3 * math.sin(ang)
+                path([(ex, ey), (bx, by)])
+
+def wrench(g, x0, x1, y, z, fill, floor):
+    # an open-end wrench lying flat (xy plane), its jaw toward x1
+    h = 0.2
+    g.poly([(x0, y - h, z), (x1 - 0.3, y - h, z), (x1 - 0.3, y + h, z), (x0, y + h, z)], fill=fill)
+    g.circle((x0, y, z), 0.42, "xy", fill=fill)
+    g.circle((x0, y, z), 0.17, "xy", fill=floor)
+    g.circle((x1, y, z), 0.56, "xy", fill=fill)
+    g.poly([(x1 + 0.05, y - 0.22, z), (x1 + 0.7, y - 0.22, z), (x1 + 0.7, y + 0.22, z), (x1 + 0.05, y + 0.22, z)], fill=floor, stroke=floor)
+    for s in (-1, 1):
+        g.line((x1 + 0.05, y + s * 0.22, z), (x1 + 0.5, y + s * 0.22, z))
+    g.line((x1 + 0.05, y - 0.22, z), (x1 + 0.05, y + 0.22, z))
+
+def cabinet(icons=("bluetooth", "sync", "pulse"), out=2.7):
+    # Utility Tray: a small parts cabinet. Each drawer is a plugin and carries its own sign; the open drawer
+    # shows what a plugin really is: a tool.
+    g = Iso(11, 80, 40)
+    W, D, H = 5.6, 3.0, 5.5
+    g.box(0, 0, 0, W, D, H)
+    dh = (H - 0.4) / 3
+    def front(y, z, kind):
+        g.poly([(0.25, y, z + 0.1), (W - 0.25, y, z + 0.1), (W - 0.25, y, z + dh - 0.1), (0.25, y, z + dh - 0.1)], fill=TOP)
+        glyph(g, kind, 1.45, y, z + dh / 2, 0.5)
+        g.box(W - 2.3, y, z + dh / 2 - 0.12, 1.3, 0.18, 0.24)       # the pull
+    front(D, 0.2 + 2 * dh, icons[0])
+    front(D, 0.2 + dh, icons[1])
+    z = 0.2
+    g.poly([(0.25, D, z + 0.1), (W - 0.25, D, z + 0.1), (W - 0.25, D, z + dh - 0.1), (0.25, D, z + dh - 0.1)], fill=RIGHT)
+    g.box(0.25, D, z + 0.1, W - 0.5, out, dh - 0.2)
+    zt = z + dh - 0.1
+    g.poly([(0.45, D + 0.05, zt), (W - 0.45, D + 0.05, zt), (W - 0.45, D + out - 0.2, zt), (0.45, D + out - 0.2, zt)], fill=LEFT)
+    wrench(g, 1.2, W - 1.6, D + out / 2 - 0.1, zt, "#009e73", LEFT)
+    front(D + out, z, icons[2])
+    return g.svg(160, 130, "Utility Tray: an isometric small cabinet of three drawers marked with a Bluetooth sign, sync arrows and a pulse line; the open bottom drawer holds a green wrench")
 
 
 def next_box():
@@ -176,6 +210,6 @@ if __name__ == "__main__":
     out = pathlib.Path(__file__).resolve().parent.parent / "src" / "icons"
     out.mkdir(exist_ok=True)
     for name, fn in {"lights": traffic_light, "scroll": scroll, "keyboard": keyboard,
-                     "tray": tray, "next": next_box}.items():
+                     "cabinet": cabinet, "next": next_box}.items():
         (out / f"{name}.svg").write_text(fn() + "\n")
         print(f"wrote src/icons/{name}.svg")
